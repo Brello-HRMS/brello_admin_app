@@ -17,6 +17,7 @@ import {
   useOrgStats,
   useOrgSubscriptions,
 } from '../../features/platform/organizations/hooks';
+import { useBreadcrumbLabel } from '../../hooks/useBreadcrumbLabel';
 
 import styles from './PlatformOrganizationDetailPage.module.scss';
 
@@ -110,6 +111,7 @@ const PlatformOrganizationDetailPage = () => {
   const { data: subscriptions } = useOrgSubscriptions(orgId!);
 
   const org = orgData?.data;
+  useBreadcrumbLabel(orgId, org?.name);
   const profile = org?.profile;
   const activeSub = subscriptions?.data.find(
     (s) => s.sub_status === 'Active' || s.sub_status === 'Trial',

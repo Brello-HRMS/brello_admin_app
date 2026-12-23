@@ -18,6 +18,7 @@ import {
   updatePlanModuleAction,
 } from '../../features/platform/planPermissions/api';
 import { usePlansList, usePlanApps, useSyncPlanApps } from '../../features/platform/plans/hooks';
+import { useBreadcrumbLabel } from '../../hooks/useBreadcrumbLabel';
 
 import styles from './PlatformPlanPermissionsPage.module.scss';
 
@@ -109,6 +110,7 @@ const PlatformPlanPermissionsPage = () => {
     () => plansResp?.data?.find((p) => p.id === planId) ?? null,
     [plansResp, planId],
   );
+  useBreadcrumbLabel(planId, plan?.name);
   const apps = useMemo(() => appsResp?.data ?? [], [appsResp]);
   const allModules = useMemo(() => modulesResp?.data ?? [], [modulesResp]);
   const allActions = useMemo(() => actionsResp?.data ?? [], [actionsResp]);

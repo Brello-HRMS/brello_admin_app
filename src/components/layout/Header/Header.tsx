@@ -14,8 +14,12 @@ import { Popover } from '../../common/Popover';
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
 import { useLogout } from '../../../features/auth/api/useLogout';
 import { getAuthUser } from '../../../utils/authUtils';
+import { useBreadcrumbStore } from '../../../store/breadcrumb.store';
 
 import styles from './Header.module.scss';
+
+/** URL segments that are record IDs (UUIDs or long numbers), not page names */
+const ID_SEGMENT = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|\d{3,})$/i;
 
 export interface HeaderProps {
   isSidebarCollapsed: boolean;
@@ -38,25 +42,29 @@ export const Header: React.FC<HeaderProps> = ({ toggleSidebar, isSidebarCollapse
 
   const avatarUrl = profileAvatar;
 
+  // Detail pages register a readable name for the ID in their URL.
+  const idLabels = useBreadcrumbStore((st) => st.labels);
+
   const breadcrumbs = useMemo(() => {
     const segments = location.pathname.split('/').filter(Boolean);
 
-    const truncateId = (id: string, startChars = 8, endChars = 8) => {
-      if (id.length > 20 && id.includes('-')) {
-        return `${id.substring(0, startChars)}...${id.substring(id.length - endChars)}`;
-      }
-      return id.charAt(0).toUpperCase() + id.slice(1);
+    const formatSegment = (segment: string) => {
+      const label = idLabels[segment];
+      if (label) return label;
+      // An ID the page hasn't named (yet): never show the raw value
+      if (ID_SEGMENT.test(segment)) return 'Details';
+      return segment.charAt(0).toUpperCase() + segment.slice(1);
     };
 
     const allCrumbs = segments.reduce<{ label: string; path: string }[]>((crumbs, segment) => {
       const cumulativePath = `${crumbs.length > 0 ? crumbs[crumbs.length - 1].path : ''}/${segment}`;
-      return [...crumbs, { label: truncateId(segment), path: cumulativePath }];
+      return [...crumbs, { label: formatSegment(segment), path: cumulativePath }];
     }, []);
 
     if (allCrumbs.length <= 4) return allCrumbs;
 
     return [allCrumbs[0], { label: '...', path: '' }, ...allCrumbs.slice(-2)];
-  }, [location.pathname]);
+  }, [location.pathname, idLabels]);
 
   const profileActionItems = [
     {
