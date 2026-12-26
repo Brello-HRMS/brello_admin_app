@@ -5,6 +5,7 @@ import { PlatformLayout } from '../components/layout/PlatformLayout';
 import { AuthLayout } from '../features/auth/components/AuthLayout/AuthLayout';
 import { Login } from '../features/auth/components/Login/Login';
 import { OtpForm } from '../features/auth/components/OtpForm/OtpForm';
+import RouteErrorPage from '../pages/RouteErrorPage';
 
 import { platformRoutes } from './platformRoutes';
 
@@ -34,6 +35,7 @@ const publicLoader = () => {
 const router = createBrowserRouter([
   {
     path: '/auth',
+    errorElement: <RouteErrorPage />,
     element: <AuthLayout />,
     loader: publicLoader,
     children: [
@@ -44,6 +46,7 @@ const router = createBrowserRouter([
   },
   {
     path: '/',
+    errorElement: <RouteErrorPage />,
     element: <PlatformLayout />,
     loader: protectedLoader,
     children: [
